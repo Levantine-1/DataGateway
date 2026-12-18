@@ -1,7 +1,5 @@
 package com.levantine.datagateway;
 
-import com.levantine.datagateway.PerconaCluster.TokenRepository;
-import com.levantine.datagateway.PerconaCluster.auth_token;
 import com.levantine.datagateway.analytics.PortfolioAnalyticsDTO;
 import com.levantine.datagateway.analytics.PortfolioAnalyticsDataRepository;
 import com.levantine.datagateway.analytics.PortfolioAnalyticsEntity;
@@ -21,14 +19,6 @@ import java.util.Map;
 @RestController
 public class AuthenticatedController {
     private static final Logger logger = LoggerFactory.getLogger(AuthenticatedController.class);
-
-    @Autowired
-    private TokenRepository tokenRepository;
-
-    @GetMapping("/listTokens")
-    public Iterable<auth_token> getTokens() {
-        return tokenRepository.findAll();
-    }
 
     @GetMapping("/amIAGoodMouse")
     public static Object mouse_message() {

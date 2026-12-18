@@ -11,10 +11,14 @@ public class WebConfig implements WebMvcConfigurer {
     @Autowired
     TokenInterceptor tokenInterceptor;
 
+    @Autowired
+    AdminTokenInterceptor adminTokenInterceptor;
+
     @Override
     public void addInterceptors(InterceptorRegistry registry) {
-        registry.addInterceptor(tokenInterceptor).addPathPatterns("/listTokens/**");
-        registry.addInterceptor(tokenInterceptor).addPathPatterns("/amIAGoodMouse/**");
-        registry.addInterceptor(tokenInterceptor).addPathPatterns("/analytics/**");
+        // Issuing and listing tokens needs the admin secret, not a client token.
+        registry.addInterceptor(adminTokenInterceptor).addPathPatterns("/generateToken/**", "/listTokens/**");
+        // Everything a client calls needs a valid client token.
+        registry.addInterceptor(tokenInterceptor).addPathPatterns("/amIAGoodMouse/**", "/analytics/**");
     }
 }
