@@ -102,12 +102,29 @@ jobs:
     # Jenkins (Jenkins decommissioned) -- the runner already lives inside
     # the network, so it calls Semaphore's API directly.
     runs-on: self-hosted
+    permissions:
+      id-token: write
+      contents: read
     needs: compile_binary_build_and_push_container
     steps:
+      - name: Log in to Vault with GitHub's OIDC token
+        # No Vault or Semaphore token is stored in GitHub (since 2026-12-18):
+        # Vault trusts this repo's master-branch OIDC token (role ci-datagateway,
+        # ansible roles/applications/hashicorp_vault/configure_github_jwt.yml).
+        uses: hashicorp/vault-action@v3
+        with:
+          url: https://vault.levantine.io:8443
+          method: jwt
+          path: jwt-github
+          role: ci-datagateway
+          jwtGithubAudience: https://vault.levantine.io
+          exportToken: true
+          secrets: |
+            kv/data/semaphore/ci_api_token token | SEMAPHORE_API_TOKEN
+
       - name: Trigger "Deploy DataGateway" Semaphore template
         env:
           SEMAPHORE_URL: http://service.internal.levantine.io:3000
-          SEMAPHORE_API_TOKEN: ${{ secrets.SEMAPHORE_API_TOKEN }}
         run: |
           python3 - <<'PYEOF'
           import json, os, sys, time, urllib.request
